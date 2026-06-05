@@ -23,4 +23,8 @@ export interface AnalysisResult {
   };
   quiz: QuizQuestion[];
   metaphors: string[];
+  extras?: {
+    videoUrl?: string;
+    memeQuery?: string;
+  };
 }

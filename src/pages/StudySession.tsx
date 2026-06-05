@@ -13,8 +13,9 @@ import {
 
 export default function StudySession() {
   const [data, setData] = useState<AnalysisResult | null>(null);
-  const [activeTab, setActiveTab] = useState<"resumo" | "quiz" | "conceitos">("resumo");
-  const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<"resumo" | "quiz" | "conceitos" | "extras">("resumo");
+  const [correctAnswers, setCorrectAnswers] = useState(0);
+  const [isFinished, setIsFinished] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -30,25 +31,44 @@ export default function StudySession() {
     }
   }, [navigate]);
 
+  useEffect(() => {
+    // If finished, save to history locally (Firestore could be used here)
+    if (isFinished && data) {
+      const historyStr = localStorage.getItem("nirral_history");
+      const history = historyStr ? JSON.parse(historyStr) : [];
+      const score = (correctAnswers / data.quiz.length) * 100;
+      history.push({
+        date: new Date().toISOString(),
+        overview: data.visaoGeral,
+        score: Math.round(score),
+        topic: "Sessão de Estudo"
+      });
+      localStorage.setItem("nirral_history", JSON.stringify(history));
+    }
+  }, [isFinished, correctAnswers, data]);
+
   if (!data) return null;
 
   const handleAnswerSubmit = () => {
     if (selectedAnswer === null) return;
     setShowExplanation(true);
+    if (selectedAnswer === data.quiz[currentQuestion].respostaCorreta) {
+      setCorrectAnswers(c => c + 1);
+    }
   };
 
   const handleNextQuestion = () => {
-    const isCorrect = selectedAnswer === data.quiz[currentQuestion].respostaCorreta;
-    
     if (currentQuestion < data.quiz.length - 1) {
       setCurrentQuestion(curr => curr + 1);
       setSelectedAnswer(null);
       setShowExplanation(false);
     } else {
-       // finish
-       setQuizScore(50); // MOCK score
+       setIsFinished(true);
     }
   };
+
+  const scorePercentage = Math.round((correctAnswers / data.quiz.length) * 100);
+  const isPerfect = isFinished && scorePercentage === 100;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -100,6 +120,19 @@ export default function StudySession() {
           <Gamepad2 className="w-4 h-4" />
           Desafio Quiz
         </button>
+        {data.extras && (
+          <button
+            onClick={() => setActiveTab("extras")}
+            className={`px-6 py-3 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === "extras" 
+                ? "text-blue-400 border-b-2 border-blue-400" 
+                : "text-slate-400 hover:text-slate-300"
+            }`}
+          >
+            <Lightbulb className="w-4 h-4" />
+            Mídia Extra
+          </button>
+        )}
       </div>
 
       {/* Content Area */}
@@ -170,9 +203,75 @@ export default function StudySession() {
           </div>
         )}
 
+        {activeTab === "extras" && data.extras && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
+            {data.extras.videoUrl && (
+              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
+                <h2 className="text-xl font-bold text-white mb-4">Material de Vídeo Complementar</h2>
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-900">
+                  {data.extras.videoUrl.includes("youtube.com/watch?v=") ? (
+                    <iframe 
+                      className="w-full h-full"
+                      src={`https://www.youtube.com/embed/${data.extras.videoUrl.split('v=')[1]?.split('&')[0]}`} 
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                      allowFullScreen
+                    ></iframe>
+                  ) : (
+                    <a href={data.extras.videoUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center h-full text-blue-400 hover:text-blue-300 underline">
+                      Abrir link do vídeo
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+            {data.extras.memeQuery && (
+              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
+                <h2 className="text-xl font-bold text-white mb-4">Um pouco de humor</h2>
+                <p className="text-slate-300 mb-4">Busca recomendada: "{data.extras.memeQuery}"</p>
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center font-bold text-slate-500 italic">
+                   Buscando meme... (Simulação)
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {activeTab === "quiz" && (
           <div className="max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
              {data.quiz && data.quiz.length > 0 ? (
+               isFinished ? (
+                 <div className="bg-slate-800 border border-slate-700 rounded-3xl p-10 text-center shadow-xl animate-in fade-in zoom-in-95 duration-500">
+                   {isPerfect && (
+                     <iframe 
+                       width="0" height="0" 
+                       src="https://www.youtube.com/embed/Zi_XLOBDo_Y?autoplay=1" 
+                       allow="autoplay" 
+                       style={{display: 'none'}} 
+                     />
+                   )}
+                   <div className="w-24 h-24 rounded-full bg-slate-900 border-4 border-slate-800 mx-auto flex items-center justify-center mb-6">
+                     <span className={`text-4xl font-black ${isPerfect ? 'text-emerald-400' : 'text-blue-400'}`}>
+                       {scorePercentage}%
+                     </span>
+                   </div>
+                   
+                   <h2 className="text-3xl font-bold text-white mb-4">
+                     {isPerfect ? "PERFEITO! BILLIE JEAN TOCA PRA VOCÊ!" : "Sessão Finalizada!"}
+                   </h2>
+                   
+                   <p className="text-slate-400 mb-8 max-w-sm mx-auto">
+                     Você acertou {correctAnswers} de {data.quiz.length} perguntas. 
+                     {isPerfect ? " Domínio absoluto do conteúdo." : " Continue revisando para alcançar 100%."}
+                   </p>
+
+                   <button 
+                     onClick={() => navigate("/dashboard")}
+                     className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-8 rounded-xl transition-colors"
+                   >
+                     Ir para o Dashboard
+                   </button>
+                 </div>
+               ) : (
                <div className="bg-slate-800 border border-slate-700 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
                   <div className="absolute top-0 left-0 w-full h-1 bg-slate-700">
                     <div 
@@ -252,6 +351,7 @@ export default function StudySession() {
                   )}
 
                </div>
+               )
              ) : (
                <p className="text-slate-500 text-center py-12">Nenhum quiz gerado para essas fontes.</p>
              )}

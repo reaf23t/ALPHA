@@ -85,15 +85,19 @@ Fontes recebidas:\n\n`;
   },
   "quiz": [
     {
-      "pergunta": "Pergunta de múltipla escolha para testar conhecimento, MUITO FOCADA no assunto escolhido",
-      "opcoes": ["Opção 1", "Opção 2", "Opção 3", "Opção 4"],
+      "pergunta": "Pergunta de múltipla escolha para testar conhecimento, MUITO FOCADA no assunto escolhido. Crie pelo menos 15 a 25 perguntas neste array se as fontes tiverem conteúdo suficiente!!",
+      "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
       "respostaCorreta": 0,
-      "explicacao": "Explicação detalhada da resposta."
+      "explicacao": "Explicação detalhada sobre porque essa é a resposta correta e porque as outras estão erradas."
     }
   ],
   "metaphors": [
      "Analogias para facilitar memorização do usuário"
-  ]
+  ],
+  "extras": {
+    "videoUrl": "Link de um vídeo do Youtube relacionado ao tema EX: https://www.youtube.com/watch?v=...",
+    "memeQuery": "Termo de busca literal para GIF (Giphy) em inglês que represente o tema de forma engraçada."
+  }
 }
 
 Responda SOMENTE com o JSON perfeitamente válido e nada mais. Não inclua \`\`\`json.`;
