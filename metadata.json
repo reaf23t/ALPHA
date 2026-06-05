@@ -1,0 +1,11 @@
+{
+  "name": "Nirralresenha Possivel Agora Fique Chapado De Estuda",
+  "description": "Plataforma de aprendizado com resumos de IA, quizzes e gamificaÃ§Ã£o.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
